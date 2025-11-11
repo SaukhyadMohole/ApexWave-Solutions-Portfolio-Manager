@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — ApexWave Solutions</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body class="auth-page">
+    <div class="login-container">
+        <h2 class="brand">ApexWave Solutions</h2>
+        <p style="margin-top:-10px;color:#5e6c84">Secure access to your portfolio</p>
+        <input type="text" id="username" placeholder="Enter your name" autocomplete="username">
+        <input type="password" id="password" placeholder="Password">
+        <button id="login-btn">Continue</button>
+        <div id="login-error" class="error hidden">Invalid username. Try again.</div>
+        <div id="create-cta" class="hidden" style="margin-top:10px;">
+            <button id="create-btn" style="width:100%; background:#0052cc; color:#fff; border:none; padding:10px; border-radius:6px; font-weight:700;">Create account for this name</button>
+        </div>
+        <div style="margin-top:14px; color:#5e6c84;">
+            New here? <a href="/register.html" style="color:#0052cc; font-weight:600; text-decoration:none;">Create an account</a>
+            <span style="margin:0 8px;">•</span>
+            <a id="switch-account" href="#" style="color:#0052cc; font-weight:600; text-decoration:none;">Use another account</a>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('login-btn');
+        const errorEl = document.getElementById('login-error');
+        const switchAccount = document.getElementById('switch-account');
+        const createCta = document.getElementById('create-cta');
+        const createBtn = document.getElementById('create-btn');
+
+        function goToDashboard() {
+            window.location.href = '/dashboard';
+        }
+
+        async function handleLogin() {
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value; // Not used server-side; any value allowed
+            if (!username) {
+                errorEl.textContent = 'Please enter your name.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+            errorEl.classList.add('hidden');
+            createCta.classList.add('hidden');
+            try {
+                const res = await fetch(`${API_URL}/login?username=${encodeURIComponent(username)}`);
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.error || 'Login failed');
+                }
+                localStorage.setItem('spm_userId', String(data.userId));
+                localStorage.setItem('spm_username', username);
+                goToDashboard();
+            } catch (e) {
+                errorEl.textContent = e.message || 'Login failed';
+                errorEl.classList.remove('hidden');
+                // Offer to create account if user not found
+                if ((e.message || '').toLowerCase().includes('invalid username')) {
+                    createCta.classList.remove('hidden');
+                }
+            }
+        }
+
+        // Enter key to submit
+        usernameInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+        passwordInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+        loginBtn.addEventListener('click', handleLogin);
+
+        // Allow switching accounts by clearing saved session
+        switchAccount.addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('spm_userId');
+            localStorage.removeItem('spm_username');
+            errorEl.classList.add('hidden');
+        });
+
+        // Create account for entered name
+        createBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const username = encodeURIComponent((usernameInput.value || '').trim());
+            window.location.href = `/register.html?name=${username}`;
+        });
+
+        // If already logged in, verify and then redirect; support logout via query
+        (async function init() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('logout') === '1') {
+                localStorage.removeItem('spm_userId');
+                localStorage.removeItem('spm_username');
+                return;
+            }
+            const existing = localStorage.getItem('spm_userId');
+            if (!existing) return;
+            try {
+                const res = await fetch(`${API_URL}/users/${existing}`);
+                if (res.ok) {
+                    goToDashboard();
+                } else {
+                    // Stale session; clear it so user can log in
+                    localStorage.removeItem('spm_userId');
+                    localStorage.removeItem('spm_username');
+                }
+            } catch (_) {
+                // Network issue; stay on login
+            }
+        })();
+    </script>
+</body>
+</html>
+
+

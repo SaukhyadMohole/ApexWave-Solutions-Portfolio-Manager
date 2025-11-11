@@ -1,29 +1,47 @@
-/* --- Import a modern font --- */
+/* --- Import modern font --- */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-/* --- Define a color palette --- */
+/* --- Define color palette --- */
 :root {
-    --bg-color: #f7f9fc;
+    /* ApexWave Solutions palette: ocean blues + metallic silver */
+    --bg-color: #f4f7fb;
     --card-bg: #ffffff;
-    --primary-blue: #0052cc;
-    --primary-hover: #0041a3;
-    --green-btn: #00875a;
-    --green-hover: #006644;
-    --text-primary: #172b4d;
+    --primary-blue: #0b5fff;
+    --primary-hover: #0a52e6;
+    --accent-cyan: #18b6e0;
+    --green-btn: #0b5fff; /* repurpose to brand primary */
+    --green-hover: #0a52e6;
+    --text-primary: #0f172a;
     --text-secondary: #5e6c84;
-    --border-color: #dfe1e6;
-    --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    --border-color: #e2e8f0;
+    --shadow: 0 8px 24px rgba(2, 6, 23, 0.08);
 }
 
-/* --- Basic Reset & Body --- */
+/* --- Reset, body styles --- */
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: var(--bg-color);
+    background: radial-gradient(1200px 600px at 20% -10%, #e6f2ff 0%, transparent 60%),
+                radial-gradient(1000px 500px at 100% 0%, #e0fbff 0%, transparent 50%),
+                linear-gradient(135deg, #0a2342, #123e7a 60%, #0b5fff);
     color: var(--text-primary);
     margin: 0;
     padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column; /* Stack header above main content */
+    align-items: stretch;    /* Let children take full width */
 }
 
+/* Centered layout for auth pages (login/register) */
+body.auth-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+/* --- Container --- */
 .container {
     max-width: 900px;
     margin: 30px auto;
@@ -32,32 +50,76 @@ body {
 
 /* --- Header --- */
 header {
-    background: linear-gradient(90deg, var(--primary-blue) 0%, #0065ff 100%);
+    background: linear-gradient(90deg, var(--primary-blue) 0%, var(--accent-cyan) 100%);
     color: white;
     padding: 25px 0;
     text-align: center;
     border-radius: 0 0 10px 10px;
     box-shadow: var(--shadow);
     margin-bottom: 30px;
+    position: relative;
 }
 
 header h1 {
     margin: 0;
     font-weight: 700;
 }
+header h1.brand { letter-spacing: .2px; text-shadow: 0 2px 10px rgba(0,0,0,0.2); }
 
-/* --- Card Style for Sections --- */
+.user-select-container {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.user-select-container label {
+    font-weight: 600;
+}
+
+.user-select-container select {
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    min-width: 220px;
+}
+
+/* User info on header */
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: absolute;
+    right: 20px;
+    top: 20px;
+}
+
+.user-info #welcome-user {
+    font-weight: 600;
+}
+
+.user-info .secondary,
+#logout-btn.secondary {
+    background: #ffffff22;
+    color: #fff;
+}
+
+/* --- Card Style --- */
 .card {
     background-color: var(--card-bg);
     border-radius: 12px;
     box-shadow: var(--shadow);
     margin-bottom: 25px;
     padding: 25px 30px;
-    transition: all 0.2s ease-in-out;
+    transition: box-shadow 250ms ease, transform 200ms ease;
 }
 
 .card:hover {
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 14px 40px rgba(2,6,23,0.12);
+    transform: translateY(-2px);
 }
 
 .card h2 {
@@ -75,6 +137,7 @@ header h1 {
     color: var(--text-primary);
 }
 
+/* --- Summary Text --- */
 .summary {
     font-size: 1.25em;
     font-weight: 600;
@@ -87,11 +150,14 @@ header h1 {
     font-size: 1.1em;
 }
 
-/* --- Tables --- */
+/* --- Table Styling --- */
 table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    border-radius: 8px;
+    overflow: hidden;
 }
 
 th, td {
@@ -104,22 +170,23 @@ th, td {
 th {
     background-color: #fafbfc;
     color: var(--text-primary);
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
     font-size: 0.85em;
     letter-spacing: 0.5px;
 }
 
-/* Striped rows for better readability */
+/* Striped rows */
 tbody tr:nth-child(even) {
     background-color: #f7f9fc;
 }
 
 tbody tr:hover {
-    background-color: #f1f5f9;
+    background-color: #e6ebf8;
+    cursor: pointer;
 }
 
-/* --- Form Styling --- */
+/* --- Form styling --- */
 #transaction-form {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -140,62 +207,128 @@ tbody tr:hover {
     width: 100%;
     padding: 12px;
     border: 1px solid var(--border-color);
-    border-radius: 6px;
-    box-sizing: border-box; 
+    border-radius: 10px;
+    box-sizing: border-box;
     font-size: 1em;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 120ms ease;
+}
+
+/* Improve native select appearance globally */
+select {
+    background-color: #fff;
 }
 
 #transaction-form input:focus,
 #transaction-form select:focus {
     outline: none;
     border-color: var(--primary-blue);
-    box-shadow: 0 0 0 2px rgba(0, 82, 204, 0.2);
+    box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.2);
 }
 
-/* Make submit button span both columns */
+/* Submit button spans both columns */
 #transaction-form button[type="submit"] {
-    grid-column: 1 / -1; /* Span across the entire grid */
+    grid-column: 1 / -1;
 }
 
 /* --- Buttons --- */
 button {
     padding: 12px 20px;
     border: none;
-    border-radius: 6px;
+    border-radius: 10px;
     cursor: pointer;
     font-size: 1em;
     font-weight: 600;
-    transition: all 0.2s ease;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    transition: background-color 200ms ease, transform 120ms ease, box-shadow 200ms ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
 }
 
 button:hover {
     transform: translateY(-1px);
-    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    box-shadow: 0 10px 20px rgba(2,6,23,0.15);
 }
 
-/* Primary "Add" button */
+/* Primary toggle form button */
 #toggle-form-btn {
-    background-color: var(--green-btn);
+    background: linear-gradient(135deg, var(--primary-blue), var(--accent-cyan));
     color: white;
 }
 
 #toggle-form-btn:hover {
-    background-color: var(--green-hover);
+    filter: brightness(0.98);
 }
 
-/* Form "Submit" button */
+/* Form submit button */
 #transaction-form button {
-    background-color: var(--primary-blue);
+    background: linear-gradient(135deg, var(--primary-blue), #0a52e6);
     color: white;
 }
 
 #transaction-form button:hover {
-    background-color: var(--primary-hover);
+    filter: brightness(0.98);
 }
 
-/* --- Utility Class --- */
+/* --- Utility Classes --- */
 .hidden {
     display: none;
+}
+
+/* --- Login Container Styling --- */
+.login-container {
+    background-color: var(--card-bg);
+    border-radius: 12px;
+    padding: 30px 40px;
+    width: 380px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    backdrop-filter: saturate(1.1) blur(2px);
+}
+
+.login-container h2 {
+    color: var(--primary-blue);
+    margin-bottom: 25px;
+    font-weight: 700;
+}
+
+.login-container input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 20px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    font-size: 1em;
+    box-sizing: border-box;
+}
+
+.login-container button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 6px;
+    border: none;
+    background: linear-gradient(135deg, var(--primary-blue), var(--accent-cyan));
+    color: white;
+    font-weight: 700;
+    font-size: 1em;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 120ms ease;
+}
+
+.login-container button:hover {
+    transform: translateY(-1px);
+}
+
+/* Error message style for login */
+.error {
+    color: #ff4d4f;
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+    .container { padding: 0 12px; }
+    header { padding: 18px 0; }
+    .user-info { right: 12px; top: 14px; }
+    .card { padding: 18px 16px; }
+    #transaction-form { grid-template-columns: 1fr; }
+    .login-container { width: 100%; max-width: 420px; margin: 0 10px; }
 }
